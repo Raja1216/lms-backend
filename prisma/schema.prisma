@@ -1,0 +1,773 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+/// Enums
+enum AnnouncementType {
+  info
+  warning
+  urgent
+}
+
+enum AttendanceStatus {
+  present
+  absent
+  late
+  excused
+}
+
+enum ContentType {
+  video
+  document
+  quiz
+  assignment
+  interactive
+}
+
+enum CourseType {
+  academic
+  teacher_training
+  professional
+}
+
+enum DiscussionPostType {
+  // placeholder if needed
+  post
+}
+
+enum QuestionType {
+  single
+  multiple
+  fill
+  essay
+}
+
+enum Difficulty {
+  easy
+  medium
+  hard
+}
+
+enum TestType {
+  practice
+  assignment
+  quiz
+  final_exam
+}
+
+enum LicenseStatus {
+  available
+  assigned
+  expired
+}
+
+enum PortfolioType {
+  project
+  certificate
+  achievement
+  work_sample
+}
+
+enum OrderStatus {
+  pending
+  completed
+  failed
+  refunded
+}
+
+enum CouponDiscountType {
+  percentage
+  fixed
+}
+
+enum UserRole {
+  admin
+  teacher
+  student
+  school_admin
+}
+
+enum SourceType {
+  course_complete
+  test_pass
+  daily_login
+  achievement
+  streak
+}
+
+enum LiveSessionStatus {
+  scheduled
+  live
+  completed
+  cancelled
+}
+
+enum TestSubmissionStatus {
+  in_progress
+  submitted
+  graded
+}
+
+enum GradebookGradeType {
+  // free-form, keep as text normally. defined for example only
+  assignment
+  exam
+  quiz
+}
+
+/// Models
+model achievements {
+  id             String    @id @db.VarChar(36)
+  name           String?   @db.Text
+  description    String?   @db.Text
+  icon_url       String?   @db.Text
+  xp_reward      Int?      @db.Int
+  criteria_type  String?   @db.Text
+  criteria_value Int?      @db.Int
+  created_at     DateTime? @db.DateTime(6)
+
+  @@map("achievements")
+}
+
+model announcements {
+  id           String            @id @db.VarChar(36)
+  author_id    String?           @db.VarChar(36)
+  course_id    String?           @db.VarChar(36)
+  school_id    String?           @db.VarChar(36)
+  title        String?           @db.Text
+  content      String?           @db.Text
+  type         AnnouncementType?
+  is_published Boolean?          @db.TinyInt
+  publish_at   DateTime?         @db.DateTime(6)
+  expires_at   DateTime?         @db.DateTime(6)
+  created_at   DateTime?         @db.DateTime(6)
+
+  @@map("announcements")
+}
+
+model assignments {
+  id             String    @id @db.VarChar(36)
+  course_id      String?   @db.VarChar(36)
+  teacher_id     String?   @db.VarChar(36)
+  title          String?   @db.Text
+  description    String?   @db.Text
+  due_date       DateTime? @db.DateTime(6)
+  max_points     Int?      @db.Int
+  attachment_url String?   @db.Text
+  created_at     DateTime? @db.DateTime(6)
+
+  @@map("assignments")
+}
+
+model assignment_submissions {
+  id              String    @id @db.VarChar(36)
+  assignment_id   String?   @db.VarChar(36)
+  student_id      String?   @db.VarChar(36)
+  submission_text String?   @db.Text
+  attachment_url  String?   @db.Text
+  submitted_at    DateTime? @db.DateTime(6)
+  grade           Int?      @db.Int
+  feedback        String?   @db.Text
+  graded_at       DateTime? @db.DateTime(6)
+  graded_by       String?   @db.VarChar(36)
+
+  @@map("assignment_submissions")
+}
+
+model attendance {
+  id         String            @id @db.VarChar(36)
+  student_id String?           @db.VarChar(36)
+  class_id   String?           @db.VarChar(36)
+  course_id  String?           @db.VarChar(36)
+  date       DateTime?         @db.Date
+  status     AttendanceStatus?
+  notes      String?           @db.Text
+  marked_by  String?           @db.VarChar(36)
+  created_at DateTime?         @db.DateTime(6)
+
+  @@map("attendance")
+}
+
+model bookmarks {
+  id            String    @id @db.VarChar(36)
+  user_id       String?   @db.VarChar(36)
+  content_id    String?   @db.VarChar(36)
+  discussion_id String?   @db.VarChar(36)
+  note          String?   @db.Text
+  created_at    DateTime? @db.DateTime(6)
+
+  @@map("bookmarks")
+}
+
+model career_paths {
+  id                 String    @id @db.VarChar(36)
+  title              String?   @db.Text
+  description        String?   @db.Text
+  industry           String?   @db.Text
+  experience_level   String?   @db.Text
+  thumbnail_url      String?   @db.Text
+  estimated_duration String?   @db.Text
+  salary_range       String?   @db.Text
+  created_at         DateTime? @db.DateTime(6)
+
+  @@map("career_paths")
+}
+
+model career_path_courses {
+  id             String   @id @db.VarChar(36)
+  career_path_id String?  @db.VarChar(36)
+  course_id      String?  @db.VarChar(36)
+  order_index    Int?     @db.Int
+  is_required    Boolean? @db.TinyInt
+
+  @@map("career_path_courses")
+}
+
+model cart_items {
+  id        String    @id @db.VarChar(36)
+  user_id   String?   @db.VarChar(36)
+  course_id String?   @db.VarChar(36)
+  added_at  DateTime? @db.DateTime(6)
+
+  @@map("cart_items")
+}
+
+model certificates {
+  id                 String    @id @db.VarChar(36)
+  user_id            String?   @db.VarChar(36)
+  course_id          String?   @db.VarChar(36)
+  certificate_number String?   @db.Text
+  issued_date        DateTime? @db.Date
+  completion_date    DateTime? @db.Date
+  certificate_url    String?   @db.Text
+  verification_code  String?   @db.Text
+  grade              String?   @db.Text
+  created_at         DateTime? @db.DateTime(6)
+
+  @@map("certificates")
+}
+
+model chapters {
+  id          String    @id @db.VarChar(36)
+  subject_id  String?   @db.VarChar(36)
+  title       String?   @db.Text
+  description String?   @db.Text
+  order_index Int?      @db.Int
+  created_at  DateTime? @db.DateTime(6)
+
+  @@map("chapters")
+}
+
+model class_groups {
+  id            String    @id @db.VarChar(36)
+  school_id     String?   @db.VarChar(36)
+  name          String?   @db.Text
+  grade_level   String?   @db.Text
+  academic_year String?   @db.Text
+  teacher_id    String?   @db.VarChar(36)
+  created_at    DateTime? @db.DateTime(6)
+
+  @@map("class_groups")
+}
+
+model class_members {
+  id          String    @id @db.VarChar(36)
+  class_id    String?   @db.VarChar(36)
+  student_id  String?   @db.VarChar(36)
+  enrolled_at DateTime? @db.DateTime(6)
+  status      String?   @db.VarChar(20) // ('active','inactive')
+
+  @@map("class_members")
+}
+
+model contents {
+  id              String       @id @db.VarChar(36)
+  chapter_id      String?      @db.VarChar(36)
+  title           String?      @db.Text
+  type            ContentType?
+  url             String?      @db.Text
+  file_path       String?      @db.Text
+  duration        String?      @db.Text
+  order_index     Int?         @db.Int
+  is_free_preview Boolean?     @db.TinyInt
+  created_at      DateTime?    @db.DateTime(6)
+
+  @@map("contents")
+}
+
+model content_progress {
+  id                 String    @id @db.VarChar(36)
+  enrollment_id      String?   @db.VarChar(36)
+  content_id         String?   @db.VarChar(36)
+  is_completed       Boolean?  @db.TinyInt
+  completed_at       DateTime? @db.DateTime(6)
+  time_spent_seconds Int?      @db.Int
+  last_position      Int?      @db.Int
+  created_at         DateTime? @db.DateTime(6)
+  updated_at         DateTime? @db.DateTime(6)
+
+  @@map("content_progress")
+}
+
+model coupons {
+  id                  String              @id @db.VarChar(36)
+  code                String?             @db.Text
+  description         String?             @db.Text
+  discount_type       CouponDiscountType?
+  discount_value      Int?                @db.Int
+  min_purchase_amount Int?                @db.Int
+  max_uses            Int?                @db.Int
+  used_count          Int?                @db.Int
+  valid_from          DateTime?           @db.DateTime(6)
+  valid_until         DateTime?           @db.DateTime(6)
+  applicable_courses  Json?
+  is_active           Boolean?            @db.TinyInt
+  created_by          String?             @db.VarChar(36)
+  created_at          DateTime?           @db.DateTime(6)
+
+  @@map("coupons")
+}
+
+model coupon_usage {
+  id              String    @id @db.VarChar(36)
+  coupon_id       String?   @db.VarChar(36)
+  user_id         String?   @db.VarChar(36)
+  order_id        String?   @db.VarChar(36)
+  discount_amount Int?      @db.Int
+  used_at         DateTime? @db.DateTime(6)
+
+  @@map("coupon_usage")
+}
+
+model courses {
+  id             String      @id @db.VarChar(36)
+  title          String?     @db.Text
+  description    String?     @db.Text
+  thumbnail_url  String?     @db.Text
+  instructor_id  String?     @db.VarChar(36)
+  class_level    String?     @db.Text
+  price          Int?        @db.Int
+  duration       String?     @db.Text
+  type           CourseType?
+  is_published   Boolean?    @db.TinyInt
+  total_students Int?        @db.Int
+  average_rating Decimal?    @db.Decimal(3, 2)
+  total_reviews  Int?        @db.Int
+  created_at     DateTime?   @db.DateTime(6)
+  updated_at     DateTime?   @db.DateTime(6)
+
+  @@map("courses")
+}
+
+model course_categories {
+  id          String    @id @db.VarChar(36)
+  name        String?   @db.Text
+  description String?   @db.Text
+  icon        String?   @db.Text
+  parent_id   String?   @db.VarChar(36)
+  order_index Int?      @db.Int
+  created_at  DateTime? @db.DateTime(6)
+
+  @@map("course_categories")
+}
+
+model course_category_mapping {
+  id          String  @id @db.VarChar(36)
+  course_id   String? @db.VarChar(36)
+  category_id String? @db.VarChar(36)
+
+  @@map("course_category_mapping")
+}
+
+model course_reviews {
+  id          String    @id @db.VarChar(36)
+  course_id   String?   @db.VarChar(36)
+  user_id     String?   @db.VarChar(36)
+  rating      Int?      @db.Int
+  review_text String?   @db.Text
+  created_at  DateTime? @db.DateTime(6)
+  updated_at  DateTime? @db.DateTime(6)
+
+  @@map("course_reviews")
+}
+
+model credentials {
+  id                   String    @id @db.VarChar(36)
+  user_id              String?   @db.VarChar(36)
+  credential_type      String?   @db.Text
+  issuing_organization String?   @db.Text
+  credential_name      String?   @db.Text
+  credential_id        String?   @db.Text
+  issue_date           DateTime? @db.Date
+  expiry_date          DateTime? @db.Date
+  credential_url       String?   @db.Text
+  verification_url     String?   @db.Text
+  is_verified          Boolean?  @db.TinyInt
+  created_at           DateTime? @db.DateTime(6)
+
+  @@map("credentials")
+}
+
+model discussion_posts {
+  id          String    @id @db.VarChar(36)
+  course_id   String?   @db.VarChar(36)
+  chapter_id  String?   @db.VarChar(36)
+  user_id     String?   @db.VarChar(36)
+  parent_id   String?   @db.VarChar(36)
+  title       String?   @db.Text
+  content     String?   @db.Text
+  upvotes     Int?      @db.Int
+  is_pinned   Boolean?  @db.TinyInt
+  is_resolved Boolean?  @db.TinyInt
+  created_at  DateTime? @db.DateTime(6)
+  updated_at  DateTime? @db.DateTime(6)
+
+  @@map("discussion_posts")
+}
+
+model enrollments {
+  id                  String    @id @db.VarChar(36)
+  student_id          String?   @db.VarChar(36)
+  course_id           String?   @db.VarChar(36)
+  enrolled_at         DateTime? @db.DateTime(6)
+  completed_at        DateTime? @db.DateTime(6)
+  progress_percentage Decimal?  @db.Decimal(5, 2)
+  last_accessed_at    DateTime? @db.DateTime(6)
+  status              String?   @db.VarChar(20) // ('active','completed','dropped')
+
+  @@map("enrollments")
+}
+
+model gradebook {
+  id            String    @id @db.VarChar(36)
+  student_id    String?   @db.VarChar(36)
+  course_id     String?   @db.VarChar(36)
+  assignment_id String?   @db.VarChar(36)
+  test_id       String?   @db.VarChar(36)
+  grade_type    String?   @db.Text
+  score         Decimal?  @db.Decimal(5, 2)
+  max_score     Decimal?  @db.Decimal(5, 2)
+  percentage    Decimal?  @db.Decimal(5, 2)
+  letter_grade  String?   @db.Text
+  weight        Decimal?  @db.Decimal(3, 2)
+  graded_by     String?   @db.VarChar(36)
+  graded_at     DateTime? @db.DateTime(6)
+  created_at    DateTime? @db.DateTime(6)
+
+  @@map("gradebook")
+}
+
+model licenses {
+  id          String         @id @db.VarChar(36)
+  school_id   String?        @db.VarChar(36)
+  assigned_to String?        @db.VarChar(36)
+  course_id   String?        @db.VarChar(36)
+  status      LicenseStatus?
+  assigned_at DateTime?      @db.DateTime(6)
+  expires_at  DateTime?      @db.DateTime(6)
+  created_at  DateTime?      @db.DateTime(6)
+
+  @@map("licenses")
+}
+
+model live_sessions {
+  id               String             @id @db.VarChar(36)
+  course_id        String?            @db.VarChar(36)
+  chapter_id       String?            @db.VarChar(36)
+  instructor_id    String?            @db.VarChar(36)
+  title            String?            @db.Text
+  description      String?            @db.Text
+  scheduled_at     DateTime?          @db.DateTime(6)
+  duration_minutes Int?               @db.Int
+  meeting_url      String?            @db.Text
+  recording_url    String?            @db.Text
+  max_participants Int?               @db.Int
+  status           LiveSessionStatus?
+  created_at       DateTime?          @db.DateTime(6)
+
+  @@map("live_sessions")
+}
+
+model messages {
+  id                String    @id @db.VarChar(36)
+  sender_id         String?   @db.VarChar(36)
+  recipient_id      String?   @db.VarChar(36)
+  subject           String?   @db.Text
+  content           String?   @db.Text
+  is_read           Boolean?  @db.TinyInt
+  read_at           DateTime? @db.DateTime(6)
+  parent_message_id String?   @db.VarChar(36)
+  attachment_url    String?   @db.Text
+  created_at        DateTime? @db.DateTime(6)
+
+  @@map("messages")
+}
+
+model notifications {
+  id         String    @id @db.VarChar(36)
+  user_id    String?   @db.VarChar(36)
+  type       String?   @db.Text
+  title      String?   @db.Text
+  message    String?   @db.Text
+  link       String?   @db.Text
+  is_read    Boolean?  @db.TinyInt
+  created_at DateTime? @db.DateTime(6)
+
+  @@map("notifications")
+}
+
+model orders {
+  id             String       @id @db.VarChar(36)
+  user_id        String?      @db.VarChar(36)
+  order_number   String?      @db.Text
+  total_amount   Int?         @db.Int
+  currency       String?      @db.Text
+  status         OrderStatus?
+  payment_method String?      @db.Text
+  payment_id     String?      @db.Text
+  created_at     DateTime?    @db.DateTime(6)
+  completed_at   DateTime?    @db.DateTime(6)
+
+  @@map("orders")
+}
+
+model order_items {
+  id         String    @id @db.VarChar(36)
+  order_id   String?   @db.VarChar(36)
+  course_id  String?   @db.VarChar(36)
+  price_paid Int?      @db.Int
+  created_at DateTime? @db.DateTime(6)
+
+  @@map("order_items")
+}
+
+model portfolios {
+  id              String         @id @db.VarChar(36)
+  user_id         String?        @db.VarChar(36)
+  title           String?        @db.Text
+  description     String?        @db.Text
+  type            PortfolioType?
+  file_url        String?        @db.Text
+  thumbnail_url   String?        @db.Text
+  skills          Json?
+  completion_date DateTime?      @db.Date
+  is_public       Boolean?       @db.TinyInt
+  order_index     Int?           @db.Int
+  created_at      DateTime?      @db.DateTime(6)
+
+  @@map("portfolios")
+}
+
+model profiles {
+  id                 String    @id @db.VarChar(36)
+  email              String?   @db.Text
+  full_name          String?   @db.Text
+  avatar_url         String?   @db.Text
+  phone              String?   @db.Text
+  date_of_birth      DateTime? @db.Date
+  bio                String?   @db.Text
+  school_id          String?   @db.VarChar(36)
+  total_xp           Int?      @db.Int
+  level              Int?      @db.Int
+  streak_days        Int?      @db.Int
+  last_activity_date DateTime? @db.Date
+  created_at         DateTime? @db.DateTime(6)
+  updated_at         DateTime? @db.DateTime(6)
+
+  @@map("profiles")
+}
+
+model questions {
+  id            String        @id @db.VarChar(36)
+  course_id     String?       @db.VarChar(36)
+  subject_id    String?       @db.VarChar(36)
+  chapter_id    String?       @db.VarChar(36)
+  question_text String?       @db.Text
+  type          QuestionType?
+  difficulty    Difficulty?
+  points        Int?          @db.Int
+  tags          Json?
+  created_by    String?       @db.VarChar(36)
+  created_at    DateTime?     @db.DateTime(6)
+  updated_at    DateTime?     @db.DateTime(6)
+
+  @@map("questions")
+}
+
+model question_options {
+  id          String   @id @db.VarChar(36)
+  question_id String?  @db.VarChar(36)
+  option_text String?  @db.Text
+  is_correct  Boolean? @db.TinyInt
+  order_index Int?     @db.Int
+
+  @@map("question_options")
+}
+
+model schools {
+  id                      String    @id @db.VarChar(36)
+  name                    String?   @db.Text
+  logo_url                String?   @db.Text
+  address                 String?   @db.Text
+  phone                   String?   @db.Text
+  email                   String?   @db.Text
+  website                 String?   @db.Text
+  license_count           Int?      @db.Int
+  active_licenses         Int?      @db.Int
+  subscription_plan       String?   @db.Text
+  subscription_expires_at DateTime? @db.DateTime(6)
+  created_at              DateTime? @db.DateTime(6)
+  updated_at              DateTime? @db.DateTime(6)
+
+  @@map("schools")
+}
+
+model session_attendance {
+  id               String    @id @db.VarChar(36)
+  session_id       String?   @db.VarChar(36)
+  user_id          String?   @db.VarChar(36)
+  joined_at        DateTime? @db.DateTime(6)
+  left_at          DateTime? @db.DateTime(6)
+  duration_minutes Int?      @db.Int
+
+  @@map("session_attendance")
+}
+
+model student_notes {
+  id         String    @id @db.VarChar(36)
+  user_id    String?   @db.VarChar(36)
+  content_id String?   @db.VarChar(36)
+  note_text  String?   @db.Text
+  timestamp  Int?      @db.Int
+  created_at DateTime? @db.DateTime(6)
+  updated_at DateTime? @db.DateTime(6)
+
+  @@map("student_notes")
+}
+
+model subjects {
+  id          String    @id @db.VarChar(36)
+  course_id   String?   @db.VarChar(36)
+  title       String?   @db.Text
+  description String?   @db.Text
+  order_index Int?      @db.Int
+  created_at  DateTime? @db.DateTime(6)
+
+  @@map("subjects")
+}
+
+model submission_answers {
+  id               String   @id @db.VarChar(36)
+  submission_id    String?  @db.VarChar(36)
+  question_id      String?  @db.VarChar(36)
+  selected_options Json?
+  text_answer      String?  @db.Text
+  is_correct       Boolean? @db.TinyInt
+  points_earned    Int?     @db.Int
+  feedback         String?  @db.Text
+
+  @@map("submission_answers")
+}
+
+model tests {
+  id               String    @id @db.VarChar(36)
+  course_id        String?   @db.VarChar(36)
+  subject_id       String?   @db.VarChar(36)
+  chapter_id       String?   @db.VarChar(36)
+  title            String?   @db.Text
+  description      String?   @db.Text
+  type             TestType?
+  duration_minutes Int?      @db.Int
+  total_points     Int?      @db.Int
+  passing_score    Int?      @db.Int
+  is_published     Boolean?  @db.TinyInt
+  allow_retake     Boolean?  @db.TinyInt
+  max_attempts     Int?      @db.Int
+  available_from   DateTime? @db.DateTime(6)
+  available_until  DateTime? @db.DateTime(6)
+  created_by       String?   @db.VarChar(36)
+  created_at       DateTime? @db.DateTime(6)
+
+  @@map("tests")
+}
+
+model test_questions {
+  id              String  @id @db.VarChar(36)
+  test_id         String? @db.VarChar(36)
+  question_id     String? @db.VarChar(36)
+  order_index     Int?    @db.Int
+  points_override Int?    @db.Int
+
+  @@map("test_questions")
+}
+
+model test_submissions {
+  id                 String                @id @db.VarChar(36)
+  test_id            String?               @db.VarChar(36)
+  student_id         String?               @db.VarChar(36)
+  started_at         DateTime?             @db.DateTime(6)
+  submitted_at       DateTime?             @db.DateTime(6)
+  score              Decimal?              @db.Decimal(5, 2)
+  total_points       Int?                  @db.Int
+  percentage         Decimal?              @db.Decimal(5, 2)
+  time_spent_seconds Int?                  @db.Int
+  attempt_number     Int?                  @db.Int
+  status             TestSubmissionStatus?
+  feedback           String?               @db.Text
+
+  @@map("test_submissions")
+}
+
+model user_achievements {
+  id             String    @id @db.VarChar(36)
+  user_id        String?   @db.VarChar(36)
+  achievement_id String?   @db.VarChar(36)
+  earned_at      DateTime? @db.DateTime(6)
+
+  @@map("user_achievements")
+}
+
+model user_career_paths {
+  id                  String    @id @db.VarChar(36)
+  user_id             String?   @db.VarChar(36)
+  career_path_id      String?   @db.VarChar(36)
+  started_at          DateTime? @db.DateTime(6)
+  completed_at        DateTime? @db.DateTime(6)
+  progress_percentage Decimal?  @db.Decimal(5, 2)
+
+  @@map("user_career_paths")
+}
+
+model user_roles {
+  id         String    @id @db.VarChar(36)
+  user_id    String?   @db.VarChar(36)
+  role       UserRole?
+  created_at DateTime? @db.DateTime(6)
+
+  @@map("user_roles")
+}
+
+model wishlists {
+  id        String    @id @db.VarChar(36)
+  user_id   String?   @db.VarChar(36)
+  course_id String?   @db.VarChar(36)
+  added_at  DateTime? @db.DateTime(6)
+
+  @@map("wishlists")
+}
+
+model xp_history {
+  id           String      @id @db.VarChar(36)
+  user_id      String?     @db.VarChar(36)
+  amount       Int?        @db.Int
+  source       SourceType?
+  description  String?     @db.Text
+  reference_id String?     @db.VarChar(36)
+  created_at   DateTime?   @db.DateTime(6)
+
+  @@map("xp_history")
+}
